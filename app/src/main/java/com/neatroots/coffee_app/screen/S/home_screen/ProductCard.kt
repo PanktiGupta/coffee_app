@@ -24,105 +24,109 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import com.neatroots.coffee_app.R
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.neatroots.coffee_app.R
 import com.neatroots.coffee_app.models.Product
+import com.neatroots.coffee_app.models.formatInr
 import com.neatroots.coffee_app.navigation.Routes
-import com.neatroots.coffee_app.ui.theme.CoffeeBrown
-import com.neatroots.coffee_app.ui.theme.IvoryWhite
-import com.neatroots.coffee_app.ui.theme.LightBrown
+import com.neatroots.coffee_app.ui.theme.NeatRootSpacing
 
-//@Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun ProductCard(
     product: Product,
     modifier: Modifier = Modifier,
-    navController: NavController
-){
+    navController: NavController,
+) {
     Card(
-        modifier = modifier.fillMaxWidth().padding(8.dp).clickable(
-            onClick = { navController.navigate(Routes.Detailscreen(productId = product.id)) }
-        ),
-        shape = RoundedCornerShape(16.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(6.dp)
+            .clickable { navController.navigate(Routes.Detailscreen(productId = product.id)) },
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
-            containerColor = Color.White
+            containerColor = MaterialTheme.colorScheme.surface,
         ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 4.dp
-        )
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(8.dp)
-        ) {
+        Column(modifier = Modifier.padding(NeatRootSpacing.xs)) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(160.dp)
+                    .height(148.dp),
             ) {
-                Image(painter = painterResource(product.imageRes),
-                    contentDescription = "Image",
+                Image(
+                    painter = painterResource(product.imageRes),
+                    contentDescription = product.name,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(24.dp))
-                    )
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(MaterialTheme.shapes.medium),
+                )
                 Box(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .padding(8.dp)
+                        .padding(NeatRootSpacing.xs)
                         .background(
-                        color = Color.LightGray.copy(0.8f),
-                            shape = RoundedCornerShape(8.dp)
-                    )
-                        .padding(8.dp,4.dp)
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                            shape = RoundedCornerShape(8.dp),
+                        )
+                        .padding(6.dp),
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.img_6),
-                        contentDescription = "Add to favourite",
-                        tint = LightBrown,
-                        modifier = Modifier.size(30.dp)
-                        )
+                        contentDescription = "Add to wishlist",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp),
+                    )
                 }
             }
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(text = product.name , style = MaterialTheme.typography.titleMedium.copy(
-                color = Color.Black,
-                fontWeight = FontWeight.SemiBold
-            ))
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(text = product.discription,
-                style = MaterialTheme.typography.bodySmall.copy(
-                color = Color.Gray,
-                fontWeight = FontWeight.Normal
-            ),
+            Spacer(modifier = Modifier.height(NeatRootSpacing.sm))
+            Text(
+                text = product.name,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis)
-            Spacer(modifier = Modifier.height(22.dp))
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = product.discription,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(modifier = Modifier.height(NeatRootSpacing.sm))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("$${product.price}",
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = CoffeeBrown
-                    )
+                Text(
+                    text = formatInr(product.price),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
-                IconButton(onClick = {},
-                    modifier = Modifier.background(
-                        color = LightBrown
-                    ),
-                    shape = RoundedCornerShape(6.dp)
+                IconButton(
+                    onClick = {},
+                    modifier = Modifier
+                        .size(36.dp)
+                        .background(
+                            color = MaterialTheme.colorScheme.primary,
+                            shape = MaterialTheme.shapes.small,
+                        ),
                 ) {
-                    Icon(painter = painterResource(R.drawable.img_7),
-                        contentDescription = "Add to Cart",
-                        tint = IvoryWhite
-                        )
+                    Icon(
+                        painter = painterResource(R.drawable.img_7),
+                        contentDescription = "Add to cart",
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(18.dp),
+                    )
                 }
             }
         }

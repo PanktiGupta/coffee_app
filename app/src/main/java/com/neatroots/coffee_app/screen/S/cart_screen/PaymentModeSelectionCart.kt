@@ -12,10 +12,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults.buttonColors
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -32,84 +30,74 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.neatroots.coffee_app.R
-import com.neatroots.coffee_app.ui.theme.LightBrown
+import com.neatroots.coffee_app.models.formatInr
+import com.neatroots.coffee_app.ui.components.NeatRootPrimaryButton
+import com.neatroots.coffee_app.ui.theme.NeatRootSpacing
 
 @Composable
-fun PaymentModeSelectionCart(totalAmount: Double){
+fun PaymentModeSelectionCart(totalAmount: Double) {
     var expanded by remember { mutableStateOf(false) }
-    var selectedMode by remember { mutableStateOf("Online") }
-    val paymentMode = listOf("Cash on delivery","Online","Credit Card","Debit Card")
+    var selectedMode by remember { mutableStateOf("Cash on delivery") }
+    val paymentModes = listOf("Cash on delivery", "Mock Online Payment")
+
     Card(
-        modifier = Modifier.fillMaxWidth().size(130.dp)
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(13.dp)
-        ) {
+        Column(modifier = Modifier.padding(NeatRootSpacing.md)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         painter = painterResource(
-                            if (selectedMode == "Online") R.drawable.img_19
-                            else R.drawable.img_21
+                            if (selectedMode == "Mock Online Payment") R.drawable.img_19
+                            else R.drawable.img_21,
                         ),
                         contentDescription = "Payment mode",
-                        modifier = Modifier.size(20.dp),
-                        tint = LightBrown
+                        modifier = Modifier.size(24.dp),
+                        tint = MaterialTheme.colorScheme.primary,
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Column() {
+                    Spacer(modifier = Modifier.width(NeatRootSpacing.xs))
+                    Column {
                         Text(
                             text = selectedMode,
-                            style = MaterialTheme.typography.bodyLarge.copy(
-                                fontWeight = FontWeight.SemiBold
-                            )
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
-                        Spacer(modifier = Modifier.height(3.dp))
-                        if(selectedMode == "Online"){
-                            Text(
-                                "$ $totalAmount",
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = LightBrown,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }else{
-                            Text(
-                                "$ ${totalAmount + 1}" ,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = LightBrown,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
+                        Text(
+                            text = formatInr(totalAmount),
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.primary,
+                        )
                     }
-
                 }
-                Box{
+                Box {
                     Icon(
                         painter = painterResource(R.drawable.img_11),
-                        contentDescription = "Change Payment mode",
+                        contentDescription = "Change payment mode",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
-                            .size(20.dp)
+                            .size(24.dp)
                             .clickable { expanded = true },
-                        //tint = LightBrown
                     )
                     DropdownMenu(
                         expanded = expanded,
-                        onDismissRequest = { expanded = false }
+                        onDismissRequest = { expanded = false },
                     ) {
-                        paymentMode.forEach { mode ->
+                        paymentModes.forEach { mode ->
                             DropdownMenuItem(
                                 text = {
                                     Text(
                                         text = mode,
-                                        style = MaterialTheme.typography.bodyLarge
+                                        style = MaterialTheme.typography.bodyLarge,
                                     )
                                 },
                                 onClick = {
@@ -119,42 +107,33 @@ fun PaymentModeSelectionCart(totalAmount: Double){
                                 leadingIcon = {
                                     Icon(
                                         painter = painterResource(
-                                            if ( mode == "Online") R.drawable.img_19
-                                            else R.drawable.img_21
+                                            if (mode == "Mock Online Payment") R.drawable.img_19
+                                            else R.drawable.img_21,
                                         ),
                                         contentDescription = null,
-                                        tint = LightBrown,
-                                        modifier = Modifier.size(24.dp))
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(24.dp),
+                                    )
                                 },
                                 modifier = Modifier
-                                    .padding(3.dp)
+                                    .padding(horizontal = 4.dp)
                                     .background(
-                                        color = if (selectedMode == mode) LightBrown.copy(1.5f)
-                                        else Color.Transparent
-                                    )
+                                        color = if (selectedMode == mode) {
+                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                                        } else {
+                                            Color.Transparent
+                                        },
+                                    ),
                             )
                         }
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(10.dp))
-            Button(
+            Spacer(modifier = Modifier.height(NeatRootSpacing.sm))
+            NeatRootPrimaryButton(
+                text = "Place Order",
                 onClick = { },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .size(35.dp),
-                shape = RoundedCornerShape(10.dp),
-                colors = buttonColors(
-                    contentColor = Color.White,
-                    containerColor = LightBrown
-                )
-            ) {
-                Text(
-                    text = "Place Order",
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+            )
         }
     }
 }

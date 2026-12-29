@@ -2,6 +2,7 @@ package com.neatroots.coffee_app.favourite_screen
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -20,68 +20,88 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.neatroots.coffee_app.R
 import com.neatroots.coffee_app.models.Product
-import com.neatroots.coffee_app.ui.theme.LightBrown
-import com.neatroots.coffee_app.ui.theme.LightGray
+import com.neatroots.coffee_app.models.formatInr
+import com.neatroots.coffee_app.ui.theme.NeatRootSpacing
 
 @Composable
-fun FavouriteItemCart(product : Product,onRemove : () -> Unit){
-
+fun FavouriteItemCart(
+    product: Product,
+    onRemove: () -> Unit,
+    onClick: () -> Unit = {},
+) {
     Card(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp)
+            .clickable { onClick() },
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
-            //contentColor = ,
-            containerColor = LightGray
+            containerColor = MaterialTheme.colorScheme.surface,
         ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 4.dp
-        )
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(NeatRootSpacing.sm),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Image(painter = painterResource(product.imageRes),
-                contentDescription = "coffee",
-                modifier = Modifier.size(70.dp).clip(RoundedCornerShape(10.dp))
+            Image(
+                painter = painterResource(product.imageRes),
+                contentDescription = product.name,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(68.dp)
+                    .clip(MaterialTheme.shapes.medium),
             )
             Column(
-                modifier = Modifier.weight(1f).padding(start = 12.dp)
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = NeatRootSpacing.sm),
             ) {
-                Text( product.name,
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        fontWeight = FontWeight.SemiBold
-                    )
+                Text(
+                    text = product.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                Text(product.discription,
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        color = Color.DarkGray
-                    ),
-                    maxLines = 1
+                Text(
+                    text = product.discription,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = formatInr(product.price),
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                IconButton(onClick = onRemove,
-                    modifier = Modifier.background(
-                        color = LightBrown.copy(0.1f),
+            IconButton(
+                onClick = onRemove,
+                modifier = Modifier
+                    .background(
+                        color = MaterialTheme.colorScheme.error.copy(alpha = 0.1f),
                         shape = CircleShape,
-
-                        ).size(30.dp)
-                ) {
-                    Icon( painter = painterResource(R.drawable.img_22),
-                        contentDescription = "delete",
-                        tint = MaterialTheme.colorScheme.error
                     )
-                }
+                    .size(34.dp),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.img_22),
+                    contentDescription = "Remove from wishlist",
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(18.dp),
+                )
             }
         }
     }

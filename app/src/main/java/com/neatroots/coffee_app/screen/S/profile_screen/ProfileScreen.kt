@@ -13,118 +13,130 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowForward
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Phone
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.neatroots.coffee_app.R
-import com.neatroots.coffee_app.screen.S.ui_components.MyButtonNavBar
-import com.neatroots.coffee_app.ui.theme.LightBrown
-import com.neatroots.coffee_app.ui.theme.LightGray
-
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun ProfileScreenPreview() {
-    ProfileScreen(navController = rememberNavController())
-}
+import com.neatroots.coffee_app.navigation.Routes
+import com.neatroots.coffee_app.ui.components.NeatRootBottomBar
+import com.neatroots.coffee_app.ui.components.NeatRootCartBadgeButton
+import com.neatroots.coffee_app.ui.components.NeatRootTopBar
+import com.neatroots.coffee_app.ui.theme.Coffee_appTheme
+import com.neatroots.coffee_app.ui.theme.NeatRootSpacing
 
 @Composable
 fun ProfileScreen(navController: NavController) {
     Scaffold(
-        bottomBar = { MyButtonNavBar(navController = navController, route = "Profile") }
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            NeatRootTopBar(
+                title = "Profile",
+                actions = {
+                    NeatRootCartBadgeButton(
+                        itemCount = 0,
+                        onClick = { navController.navigate(Routes.CartScreen) },
+                    )
+                },
+            )
+        },
+        bottomBar = {
+            NeatRootBottomBar(
+                navController = navController,
+                currentRoute = Routes.ProfileScreen,
+            )
+        },
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = NeatRootSpacing.screenHorizontal),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
-                text = "Profile",
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(bottom = 24.dp)
-            )
+            Spacer(modifier = Modifier.height(NeatRootSpacing.md))
 
             Box(
                 modifier = Modifier
-                    .size(120.dp)
+                    .size(108.dp)
                     .clip(CircleShape)
-                    .border(2.dp, LightBrown, CircleShape)
-                    .background(LightGray),
-                contentAlignment = Alignment.Center
+                    .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                contentAlignment = Alignment.Center,
             ) {
                 Image(
-                    painter = painterResource(id = R.drawable.img_8), // Replace with actual profile image
+                    painter = painterResource(id = R.drawable.img_8),
                     contentDescription = "Profile Picture",
-                    modifier = Modifier.size(60.dp),
-                    contentScale = ContentScale.Crop
+                    modifier = Modifier.size(54.dp),
+                    contentScale = ContentScale.Fit,
+                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
                 )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(NeatRootSpacing.md))
 
             Text(
                 text = "John Doe",
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onBackground,
             )
             Text(
                 text = "johndoe@example.com",
-                fontSize = 14.sp,
-                color = Color.Gray
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(NeatRootSpacing.xl))
 
-            ProfileOptionItem(icon = Icons.Default.Person, title = "Edit Profile")
-            ProfileOptionItem(icon = Icons.Default.LocationOn, title = "Shipping Address")
-            ProfileOptionItem(icon = Icons.Default.Phone, title = "Contact Number")
-            ProfileOptionItem(icon = Icons.Default.Settings, title = "Settings")
+            ProfileOptionItem(icon = Icons.Outlined.Person, title = "Edit Profile")
+            ProfileOptionItem(icon = Icons.Outlined.LocationOn, title = "Saved Addresses")
+            ProfileOptionItem(icon = Icons.Outlined.Phone, title = "Contact Number")
+            ProfileOptionItem(icon = Icons.Outlined.Settings, title = "Settings")
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(NeatRootSpacing.xl))
 
-
-            Box(
+            OutlinedButton(
+                onClick = { },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp)
-                    .clip(RoundedCornerShape(25.dp))
-                    .border(1.dp, Color.Red, RoundedCornerShape(25.dp))
-                    .background(Color.White),
-                contentAlignment = Alignment.Center
+                    .height(NeatRootSpacing.minTouchTarget),
+                shape = MaterialTheme.shapes.medium,
+                border = androidx.compose.foundation.BorderStroke(
+                    width = 1.dp,
+                    color = MaterialTheme.colorScheme.error,
+                ),
             ) {
                 Text(
                     text = "Log Out",
-                    color = Color.Red,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.titleMedium,
                 )
             }
+            Spacer(modifier = Modifier.height(NeatRootSpacing.lg))
         }
     }
 }
@@ -134,39 +146,54 @@ fun ProfileOptionItem(icon: ImageVector, title: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(vertical = NeatRootSpacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
                 .size(40.dp)
                 .clip(CircleShape)
-                .background(LightGray),
-            contentAlignment = Alignment.Center
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+            contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = LightBrown,
-                modifier = Modifier.size(20.dp)
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp),
             )
         }
 
-        Spacer(modifier = Modifier.width(16.dp))
+        Spacer(modifier = Modifier.width(NeatRootSpacing.md))
 
         Text(
             text = title,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.weight(1f)
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.weight(1f),
         )
 
         Icon(
-            imageVector = Icons.Default.ArrowForward,
-            contentDescription = "Navigate",
-            tint = Color.Gray,
-            modifier = Modifier.size(16.dp)
+            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    HorizontalDivider(color = LightGray, thickness = 1.dp)
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+}
+
+@Preview(name = "Profile Light", showSystemUi = true)
+@Composable
+fun ProfileScreenPreview() {
+    Coffee_appTheme(darkTheme = false) {
+        ProfileScreen(navController = rememberNavController())
+    }
+}
+
+@Preview(name = "Profile Dark", showSystemUi = true)
+@Composable
+fun ProfileScreenDarkPreview() {
+    Coffee_appTheme(darkTheme = true) {
+        ProfileScreen(navController = rememberNavController())
+    }
 }
